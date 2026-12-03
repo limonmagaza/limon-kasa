@@ -2548,6 +2548,37 @@ details.qhelp .notbox{margin-top:8px}
       try{ localStorage.setItem(KEY,'1'); }catch(e1){}
     }catch(e){} finally { tatiRun=false; }
   }
+  // ---------- Tek seferlik: Miss Elitte fotoğraflarını fotoğrafsız Miss Elitte ürünlerine ekle ----------
+  var MISS_MAP={'1121':'k1121','1141':'k1141','1154':'k1154'};
+  var missRun=false;
+  async function missFoto(){
+    var KEY='limonMissFotoV1';
+    try{ if(localStorage.getItem(KEY)==='1') return; }catch(e0){}
+    if(missRun || !db || !assets || !isOwner) return;
+    missRun=true;
+    try{
+      var snap=await tmo(readOnce(db.collection('urunler').orderBy('createdAt','desc')),20000);
+      var todo=[];
+      snap.docs.forEach(function(d){
+        var x=d.data()||{}, m=String(x.tkod||'').match(/^Miss\s+Elitte\s+(\d{4})\b/i);
+        if(m && MISS_MAP[m[1]] && !(x.photos && x.photos.length) && !x.imageUrl && !x.assetId) todo.push({id:d.id,k:m[1]});
+      });
+      if(!todo.length) return;
+      var cache={};
+      for(var i=0;i<todo.length;i++){
+        var t=todo[i];
+        if(!cache[t.k]){
+          var r=await fetch('tatifoto/'+MISS_MAP[t.k]+'.jpg'); if(!r.ok) throw new Error('foto');
+          var bl=await r.blob(), up=await assets.upload(bl), u0=URL.createObjectURL(bl), th='';
+          try{ var im=await loadImage(u0); th=drawScaled(im,128).toDataURL('image/jpeg',0.6); } finally { URL.revokeObjectURL(u0); }
+          cache[t.k]={up:up,th:th};
+        }
+        var c=cache[t.k];
+        await db.doc('urunler/'+t.id).update({photos:[{etiket:'Üst',assetId:c.up.id,imageUrl:c.up.url,thumb:c.th}],assetId:c.up.id,imageUrl:c.up.url,thumb:c.th});
+      }
+      try{ localStorage.setItem(KEY,'1'); }catch(e1){}
+    }catch(e){} finally { missRun=false; }
+  }
   async function init(){
     try{ db = await claude.use('db'); }catch(e){ db=null; }
     try{ assets = await claude.use('assets'); }catch(e){ assets=null; }
@@ -2566,7 +2597,7 @@ details.qhelp .notbox{margin-top:8px}
     },10000);
     subscribe();
     probeOwner();
-    setTimeout(function(){ try{ tatiFoto(); }catch(e){} },8000); setTimeout(function(){ try{ tatiFoto(); }catch(e){} },25000);
+    setTimeout(function(){ try{ tatiFoto(); }catch(e){} },8000); setTimeout(function(){ try{ tatiFoto(); }catch(e){} },25000); setTimeout(function(){ try{ missFoto(); }catch(e){} },12000); setTimeout(function(){ try{ missFoto(); }catch(e){} },30000);
     try{ setTab('kasa'); }catch(eT){}
   }
   function subscribe(){
