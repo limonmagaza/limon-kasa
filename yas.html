@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Yaş Kontrolü</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111;font:17px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding-bottom:110px}
+main{max-width:560px;margin:auto;padding:16px 12px}h1{font-size:25px;margin:4px 0 6px}p{margin:0 0 12px}
+.k{background:#fff;border:2px solid #cfd3da;border-radius:12px;padding:12px;margin-bottom:12px}.k.tamam{border-color:#14213d}
+.b{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:18px;margin-bottom:8px}.b span{font-weight:600;font-size:15px}
+.r{display:grid;grid-template-columns:1fr 24px 1.35fr;align-items:center;gap:6px;margin-top:8px}.e{background:#e9ebef;border-radius:8px;padding:11px 10px;font-weight:700}
+.o{text-align:center;font-weight:700}.r select,.r input{width:100%;height:48px;font-size:18px;font-weight:700;border:2px solid #14213d;border-radius:8px;background:#fff;color:#111;padding:0 10px}
+.r .bos{color:#5b6270;font-weight:500}.r input{grid-column:3;}.bas{color:#4b5260;font-size:14px;margin-top:6px}.bas .e{background:none;padding:0 0 0 2px;font-weight:600}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #cfd3da;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer div{max-width:536px;margin:auto}button{width:100%;height:56px;border:0;border-radius:12px;background:#14213d;color:#fff;font-size:19px;font-weight:700}#d{text-align:center;font-size:15px;margin-bottom:6px}
+</style></head><body><main><h1>Yaş Kontrolü</h1>
+<p>Ürünü bul. Üstündeki <b>firma etiketinde</b> hangi yaş yazıyorsa kutuya dokunup onu seç.</p><div id="l"></div></main>
+<footer><div><div id="d" aria-live="polite"></div><button id="g">WhatsApp'tan gönder</button></div></footer>
+<script>
+const L=[["ECOL",[10,11,12,13]],["ECOL",[7,8,9,10]],["ECOL",[6,7,8,9]],["ECOL",[3,4,5,6]],["ECOL",[1,2,3,4]],["ECOL peluş ceketli",["6-7","7-8","8-9","9-10"]],["SURVIVOR",[9,10,11,12]],["SURVIVOR",[13,14,15,16]],["TATI",[6,7,8,9]],["TATI",[2,3,4,5]],["DONINO",[6,7,8,9]],["DONINO",[2,3,4,5]],["DONINO bebek",["6 ay","12 ay","18 ay","24 ay"]],["SUGAR",[2,3,4,5]],["SUGAR",[6,7,8,9]],["MISS ELITTE",[10,11,12,13]],["MISS ELITTE",[6,7,8,9]],["MISS ELITTE",[2,3,4,5]],["ARD",[2,3,4,5]],["BAYHAS",[6,7,8,9,10]],["MISS MILANO",[3,4,5,6]],["WISION",[2,3,4,5,6]],["CONCEPT bebek",["6 ay","9 ay","12 ay","18 ay"]]];
+const A="limon-yas-1";let v={};try{v=JSON.parse(localStorage.getItem(A))||{}}catch(e){}
+const kaydet=()=>{try{localStorage.setItem(A,JSON.stringify(v))}catch(e){}};
+function sec(y){if(typeof y==="number")return[""+y,y+"-"+(y+1),(y-1)+"-"+y,y+"-"+(y+2)];
+ if(/ay/.test(y)){const n=parseInt(y);return[y,...[[0,3],[3,6],[6,9],[6,12],[9,12],[12,18],[18,24],[24,36]].filter(a=>a[0]===n||a[1]===n).map(a=>a.join("-")+" ay")]}
+ const[a,b]=y.split("-").map(Number);return[y,""+a,""+b,(a-1)+"-"+a,b+"-"+(b+1)]}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const top_=L.reduce((s,k)=>s+k[1].length,0);
+function durum(){let n=0;L.forEach((k,i)=>{const d=k[1].filter((_,j)=>(v[i+"_"+j]||"").trim()).length;n+=d;const c=document.getElementById("k"+i);c.classList.toggle("tamam",d===k[1].length);c.querySelector(".b span").textContent=d===k[1].length?"✓ Tamam":d+" / "+k[1].length});document.getElementById("d").textContent=n+" / "+top_+" kutu doldu"}
+L.forEach((k,i)=>{const c=el("section","k");c.id="k"+i;const b=el("div","b",(i+1)+". "+k[0]);b.append(el("span"));c.append(b);
+ const h=el("div","r bas");h.append(el("div","e","Bizim etikette"),el("div"),el("div","","Üründe yazan"));c.append(h);
+ k[1].forEach((y,j)=>{const id=i+"_"+j,r=el("div","r"),s=el("select"),o=sec(y);s.setAttribute("aria-label",k[0]+" bizde "+y);
+  s.add(new Option("Dokun, seç",""));o.forEach(q=>s.add(new Option(q,q)));s.add(new Option("Ürün kalmadı","YOK"));s.add(new Option("Başka yaş yaz…","*"));
+  const t=el("input");t.placeholder="Yaşı yaz";t.setAttribute("aria-label",k[0]+" bizde "+y+", başka yaş");t.hidden=true;
+  const w=v[id]||"";if(w&&w!=="YOK"&&!o.includes(w)){s.value="*";t.hidden=false;t.value=w}else s.value=w;s.classList.toggle("bos",!s.value);
+  s.onchange=()=>{const b=s.value==="*";t.hidden=!b;s.classList.toggle("bos",!s.value);v[id]=b?t.value:s.value;if(b)t.focus();kaydet();durum()};
+  t.oninput=()=>{v[id]=t.value;kaydet();durum()};
+  r.append(el("div","e",typeof y==="number"?y+" yaş":y),el("div","o","→"),s,t);c.append(r)});document.getElementById("l").append(c)});
+durum();
+document.getElementById("g").onclick=()=>{const s=[];L.forEach((k,i)=>{const p=k[1].map((y,j)=>{const w=(v[i+"_"+j]||"").trim();return w?y+"="+w:null}).filter(Boolean);if(p.length)s.push((i+1)+") "+k[0]+": "+p.join(", "))});
+ if(!s.length){document.getElementById("d").textContent="Önce en az bir kutu doldur";return}
+ location.href="https://wa.me/?text="+encodeURIComponent("YAŞ KONTROLÜ\n"+s.join("\n"))};
+</script></body></html>
